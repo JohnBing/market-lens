@@ -1,0 +1,9 @@
+{
+  "name": "guanlan-market-lens",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "description": "观澜 · 本地跨资产研究工作台",
+  "scripts": { "start": "node server.mjs", "test": "node --test test/*.test.mjs" },
+  "engines": { "node": ">=20" }
+}
