@@ -13,19 +13,19 @@
       <a href="#ai" data-nav="ai"><span>✦</span>AI 分析</a>
     </nav>
     <div class="sidebar-label">宏观观察</div>
-    <button class="side-asset" data-asset="DX-Y.NYB"><span>美元指数</span><span id="side-dollar">—</span></button>
-    <button class="side-asset" data-asset="^TNX"><span>10 年美债</span><span id="side-yield">—</span></button>
-    <button class="side-asset" data-asset="^VIX"><span>VIX 波动率</span><span id="side-vix">—</span></button>
+    <button class="side-asset" data-asset="DX-Y.NYB"><span>美元指数</span><span id="side-dollar" data-quote="DX-Y.NYB">—</span></button>
+    <button class="side-asset" data-asset="^TNX"><span>10 年美债</span><span id="side-yield" data-quote="^TNX">—</span></button>
+    <button class="side-asset" data-asset="^VIX"><span>VIX 波动率</span><span id="side-vix" data-quote="^VIX">—</span></button>
     <div class="sidebar-bottom"><div class="research-note"><span>⌁</span><strong>每个判断，都有依据。</strong><p>从价格变化到研究线索，<br>建立自己的市场视角。</p></div><button id="method-btn">ⓘ 数据与分析方法 <span>↗</span></button><div class="local-footer"><span class="dot"></span>仅在本机运行 <small>v1.1</small></div></div>
   </aside>
   <div class="shell">
-    <header class="topbar"><div class="breadcrumb">工作台 <span>/</span> <b id="page-label">市场总览</b></div><div class="header-actions"><button class="search-trigger" id="search-btn"><span>⌕</span><span>搜索资产、代码或基金</span><kbd>⌘ K</kbd></button><button class="theme-trigger" id="theme-btn" aria-label="选择皮肤" aria-haspopup="dialog" aria-controls="theme-dialog"><span class="theme-dot" aria-hidden="true"></span><span>皮肤</span><span class="theme-name" id="theme-label">深海蓝</span></button><button class="icon-btn" id="refresh-btn" title="刷新已加载行情" aria-label="刷新行情">↻</button><button class="icon-btn mobile-only" data-method aria-label="数据与分析方法">ⓘ</button><span class="avatar">研</span></div></header>
+    <header class="topbar"><div class="breadcrumb">工作台 <span>/</span> <b id="page-label">市场总览</b></div><div class="header-actions"><button class="search-trigger" id="search-btn"><span>⌕</span><span>搜索资产、代码或基金</span><kbd>⌘ K</kbd></button><button class="theme-trigger" id="theme-btn" aria-label="选择皮肤" aria-haspopup="dialog" aria-controls="theme-dialog"><span class="theme-dot" aria-hidden="true"></span><span>皮肤</span><span class="theme-name" id="theme-label">深海蓝</span></button><button class="icon-btn" id="refresh-btn" title="立即刷新当前显示的行情" aria-label="刷新行情">↻</button><button class="icon-btn mobile-only" data-method aria-label="数据与分析方法">ⓘ</button><span class="avatar">研</span></div></header>
     <main id="app" aria-live="polite"></main>
     <footer class="page-footer"><span>观澜 MARKET LENS <i>·</i> 让研究有迹可循</span><span>公开行情可能延迟 <i>·</i> 趋势信号与情景均基于历史数据</span></footer>
   </div>
   <dialog id="search-dialog" class="search-dialog"><div class="search-input-wrap"><span>⌕</span><input id="search-input" autocomplete="off" placeholder="输入名称、AAPL、600519.SS 或基金代码" aria-label="搜索资产"><button data-close="search-dialog" class="esc">ESC</button></div><div class="search-hint">美股代码 · A 股加 .SS / .SZ · 港股加 .HK · 六位数字默认搜索公募基金</div><div id="search-results" class="search-results"></div><div class="dialog-foot">选择资产进入研究页 <span>↵</span></div></dialog>
   <dialog id="method-dialog" class="method-dialog"><div class="dialog-title"><h2>数据与分析方法</h2><button data-close="method-dialog" class="icon-btn" aria-label="关闭说明">×</button></div><div id="method-content"></div></dialog>
-  <dialog id="theme-dialog" class="theme-dialog" aria-labelledby="theme-dialog-title"><div class="dialog-title"><h2 id="theme-dialog-title">选择你的皮肤</h2><button data-close="theme-dialog" class="icon-btn" aria-label="关闭皮肤选择">×</button></div><div class="theme-grid" id="theme-grid" role="group" aria-label="四款皮肤"></div><div class="theme-dialog-footer"><p id="theme-status" role="status">当前：深海蓝 · 自动保存在此浏览器</p><button class="btn" data-close="theme-dialog">完成</button></div></dialog>
+  <dialog id="theme-dialog" class="theme-dialog" aria-labelledby="theme-dialog-title"><div class="dialog-title"><h2 id="theme-dialog-title">选择你的皮肤</h2><button data-close="theme-dialog" class="icon-btn" aria-label="关闭皮肤选择">×</button></div><div class="theme-grid" id="theme-grid" role="group" aria-label="四款皮肤"></div><div class="theme-dialog-footer"><p id="theme-status" role="status">当前：深海蓝 · 保存在本机服务</p><button class="btn" data-close="theme-dialog">完成</button></div></dialog>
   <div id="toast" role="status"></div>
   <script type="module" src="/app.js"></script>
 </body></html>
