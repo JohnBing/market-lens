@@ -28,6 +28,7 @@ export function safeMarkdown(text){
 }
 
 export function createAnalysisUI({catalog,asset,toast}){
+  const scope=task=>task.kind==='snapshot'?'固定规则快照 · 非 AI 生成':task.request.from?`${esc(task.request.from)} — ${esc(task.request.to)}`:'最近 6 个月';
   let token='',selected=[],tasks=[],current=null,draft={},polling=false,sequence=0,lastMarkup='',connected=null,searchSeq=0,viewSeq=0;
   const dialog=document.createElement('dialog');dialog.id='ai-dialog';dialog.className='ai-dialog';dialog.setAttribute('aria-labelledby','ai-dialog-title');
   document.body.append(dialog);
@@ -58,14 +59,14 @@ export function createAnalysisUI({catalog,asset,toast}){
   function render(){const box=document.querySelector('#ai-workbench');if(!box)return;
     let report='';
     if(current){const t=current;
-      report=`<div class="ai-report-heading"><div><span class="tag ${t.status==='failed'?'down':t.status==='completed'?'up':''}">${names[t.status]||t.status}</span><h2>${esc(t.names?.join(' / ')||t.request.symbols.join(' / '))}</h2><p class="micro-copy">${t.request.from?`${t.request.from} — ${t.request.to}`:'最近 6 个月'} · 创建于 ${date(t.createdAt)}</p></div><div class="heading-actions">${!done(t)?`<button class="btn secondary small" data-ai-cancel="${t.id}">停止分析</button>`:`<button class="btn secondary small" data-ai-retry>重新分析</button>`}${t.result?'<button class="btn small" data-ai-export>↓ 导出报告</button>':''}</div></div>${t.request.question?`<div class="ai-question-note"><strong>研究问题</strong><p>${esc(t.request.question)}</p></div>`:''}`;
+      report=`<div class="ai-report-heading"><div><span class="tag ${t.status==='failed'?'down':t.status==='completed'?'up':''}">${names[t.status]||esc(t.status)}</span><h2>${esc(t.names?.join(' / ')||t.request.symbols.join(' / '))}</h2><p class="micro-copy">${scope(t)} · 创建于 ${date(t.createdAt)}</p></div><div class="heading-actions">${!done(t)?`<button class="btn secondary small" data-ai-cancel="${t.id}">停止分析</button>`:`<button class="btn secondary small" data-ai-retry>${t.kind==='snapshot'?'用 Codex 深入分析':'重新分析'}</button>`}${t.result?'<button class="btn small" data-ai-export>↓ 导出报告</button>':''}</div></div>${t.request.question?`<div class="ai-question-note"><strong>研究问题</strong><p>${esc(t.request.question)}</p></div>`:''}`;
       if(!done(t))report+=`<div class="ai-running"><span class="pulse-ring"></span><h3>${esc(t.stage)}</h3><p>通常需要几分钟。可以切换页面或关闭浏览器，保持本地服务运行即可。</p></div>`;
       if(t.error)report+=`<div class="error-banner">${esc(t.error)}</div>`;
       if(t.status==='cancelled')report+='<div class="source-box">任务已停止。可以调整范围后重新发起。</div>';
       if(t.result)report+=`<article class="ai-report">${safeMarkdown(t.result)}</article>`;
       report+=`<details class="ai-details"><summary>任务记录与数据快照</summary><p class="micro-copy">任务 ${t.id}${t.threadId?' · Codex 会话 '+esc(t.threadId):''}</p>${(t.events||[]).map(ev=>`<p class="micro-copy">${date(ev.at)} · ${esc(ev.text)}</p>`).join('')}${[...(t.evidence?.datasets||[]),...(t.evidence?.macroContext||[]).filter(d=>!d.unavailable)].map(d=>`<div class="source-box"><strong>${esc(d.asset.name)}</strong> · ${d.actualInterval.from} — ${d.actualInterval.to} · ${d.actualInterval.observations} 个观测点<br>${esc(d.source)} · 数据截至 ${d.asOf}${d.stale?' · 历史缓存':''}<br>${esc(d.basis)}</div>`).join('')}</details>`;
     }else report='<div class="empty-state"><span>✦</span><h3>从一个具体的问题开始</h3><p>选择资产进行深入研究，或在走势图中选中一段涨跌，交给 Codex 查证和分析。</p><button class="btn" data-ai-new>新建分析</button></div>';
-    const html=`<aside class="panel ai-task-list"><div class="divider-title"><h2>分析记录</h2><span class="panel-tag">${tasks.length}</span></div>${tasks.map(t=>`<button class="ai-task ${current?.id===t.id?'selected':''}" data-ai-task="${t.id}"><span class="ai-task-top"><strong>${esc(t.names?.join(' / ')||t.request.symbols.join(' / '))}</strong><span class="tag">${names[t.status]}</span></span><span>${t.request.from?`${t.request.from} → ${t.request.to}`:'最近 6 个月'}</span><small>${date(t.createdAt)}</small></button>`).join('')||'<p class="micro-copy" style="padding:20px">还没有分析任务</p>'}</aside><section class="panel ai-result-panel">${report}</section>`;
+    const html=`<aside class="panel ai-task-list"><div class="divider-title"><h2>分析记录</h2><span class="panel-tag">${tasks.length}</span></div>${tasks.map(t=>`<button class="ai-task ${current?.id===t.id?'selected':''}" data-ai-task="${t.id}"><span class="ai-task-top"><strong>${esc(t.names?.join(' / ')||t.request.symbols.join(' / '))}</strong><span class="tag">${names[t.status]}</span></span><span>${scope(t)}</span><small>${date(t.createdAt)}</small></button>`).join('')||'<p class="micro-copy" style="padding:20px">还没有分析任务</p>'}</aside><section class="panel ai-result-panel">${report}</section>`;
     if(html!==lastMarkup||!box.querySelector('.ai-task-list')){box.innerHTML=html;lastMarkup=html;}
   }
   async function refresh(){if(polling)return;polling=true;try{const response=await request('tasks');tasks=response.tasks;const revision=viewSeq,id=current?.id||tasks[0]?.id;if(id){const detail=await request('tasks/'+id);if(revision===viewSeq)current=detail;}render();}catch(e){const box=document.querySelector('#ai-workbench');if(box&&!box.querySelector('.ai-result-panel'))box.innerHTML=`<div class="error-banner">${esc(e.message)} <button class="text-btn" data-ai-refresh>重试</button></div>`;}finally{polling=false;}}
@@ -75,7 +76,7 @@ export function createAnalysisUI({catalog,asset,toast}){
     if(b.dataset.aiCancel){viewSeq++;await status();current=await request('tasks/'+b.dataset.aiCancel+'/cancel',{});await refresh();}
     if(b.dataset.aiRetry!==undefined&&current)open(current.request);
     if(b.dataset.aiRefresh!==undefined)refresh();
-    if(b.dataset.aiExport!==undefined&&current?.result){const blob=new Blob([current.result],{type:'text/markdown;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`观澜-Codex-${current.id.slice(0,8)}.md`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+    if(b.dataset.aiExport!==undefined&&current?.result){const blob=new Blob([current.result],{type:'text/markdown;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`观澜-${current.kind==='snapshot'?'研究快照':'Codex'}-${current.id.slice(0,8)}.md`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
   }catch(error){toast(error.message);}});
   setInterval(()=>{if(document.querySelector('#ai-workbench'))refresh();},3000);
   return {open,page,mount:()=>{lastMarkup='';refresh();}};

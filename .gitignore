@@ -6,3 +6,8 @@
 node_modules/
 .analysis/
 .cache/
+market-lens.sqlite*
+preferences.json
+preferences.json.*.tmp
+service.lock
+service.lock.*
